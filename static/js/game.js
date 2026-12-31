@@ -29,11 +29,10 @@ let myColor = null;
 let orientation = 'white'; // which color is at the bottom
 let selectedSquare = null;
 let dragSource = null;
-let dragging = false;
-let dragOffset = { x: 0, y: 0 };
 let dragPieceEl = null;
 let dragStartPos = null;
-let justDragged = false;
+let suppressPointerUp = false;
+let clickWasSelected = false;
 
 /* ---------- helpers ---------- */
 function fenToBoard(fen) {
@@ -121,6 +120,10 @@ function renderBoard() {
 
         if (selectedSquare === sq) cell.classList.add('selected');
 
+        if (selectedSquare && legalTargets(selectedSquare).includes(sq)) {
+            cell.classList.add(board[sq] && board[sq].color !== myColor ? 'legal-capture' : 'legal-dot');
+        }
+
         grid.appendChild(cell);
     }
 
@@ -181,14 +184,24 @@ function findKing(board, color) {
 
 function renderMoveList(history) {
     moveListEl.innerHTML = '';
+    if (!history.length) {
+        const empty = document.createElement('div');
+        empty.className = 'move-empty';
+        empty.textContent = 'No moves yet';
+        moveListEl.appendChild(empty);
+        return;
+    }
     const pairs = [];
     for (let i = 0; i < history.length; i += 2) {
-        pairs.push({ n: i / 2 + 1, white: history[i], black: history[i + 1] || '' });
+        pairs.push({ n: i / 2 + 1, white: history[i], black: history[i + 1] || '', wi: i, bi: i + 1 });
     }
+    const lastIdx = history.length - 1;
     for (const pair of pairs) {
         const row = document.createElement('div');
         row.className = 'move-row';
-        row.innerHTML = `<span class="num">${pair.n}.</span><span class="mv">${pair.white}</span><span class="mv">${pair.black}</span>`;
+        const wc = pair.wi === lastIdx ? ' current' : '';
+        const bc = pair.bi === lastIdx ? ' current' : '';
+        row.innerHTML = `<span class="num">${pair.n}.</span><span class="mv${wc}">${pair.white}</span><span class="mv${bc}">${pair.black}</span>`;
         moveListEl.appendChild(row);
     }
     moveListEl.scrollTop = moveListEl.scrollHeight;
@@ -252,93 +265,96 @@ function squareFromEvent(e) {
     return cell ? cell.dataset.square : null;
 }
 
+function legalTargets(from) {
+    if (!state || !Array.isArray(state.legal_moves)) return [];
+    const out = new Set();
+    for (const uci of state.legal_moves) {
+        if (uci.slice(0, 2) === from) out.add(uci.slice(2, 4));
+    }
+    return [...out];
+}
+
+function isLegalTarget(from, to) {
+    return legalTargets(from).includes(to);
+}
+
 function onPointerDown(e) {
     if (!state || state.status !== 'playing') return;
     const sq = squareFromEvent(e);
     if (!sq) return;
+    const turn = state.board.split(' ')[1] === 'w' ? 'white' : 'black';
+    if (turn !== myColor) { selectedSquare = null; return; }
     const board = fenToBoard(state.board);
     const piece = board[sq];
-    if (!piece || piece.color !== myColor) return;
-    const turn = state.board.split(' ')[1] === 'w' ? 'white' : 'black';
-    if (turn !== myColor) return;
 
-    selectedSquare = sq;
-    dragSource = sq;
-    dragging = true;
-    dragStartPos = { x: e.clientX, y: e.clientY };
-    dragOffset = { x: 0, y: 0 };
-
-    // create drag piece
-    dragPieceEl = document.createElement('div');
-    dragPieceEl.className = `piece ${piece.color}-${piece.type} dragging`;
-    const rect = boardEl.getBoundingClientRect();
-    const size = rect.width / 8;
-    dragPieceEl.style.width = size + 'px';
-    dragPieceEl.style.height = size + 'px';
-    dragPieceEl.style.left = (e.clientX - rect.left - size / 2) + 'px';
-    dragPieceEl.style.top = (e.clientY - rect.top - size / 2) + 'px';
-    boardEl.appendChild(dragPieceEl);
-
-    e.preventDefault();
-}
-
-function onPointerMove(e) {
-    if (!dragging || !dragPieceEl) return;
-    const rect = boardEl.getBoundingClientRect();
-    const size = rect.width / 8;
-    dragPieceEl.style.left = (e.clientX - rect.left - size / 2) + 'px';
-    dragPieceEl.style.top = (e.clientY - rect.top - size / 2) + 'px';
-}
-
-function onPointerUp(e) {
-    if (!dragging) return;
-    dragging = false;
-    if (dragPieceEl) { dragPieceEl.remove(); dragPieceEl = null; }
-    const target = squareFromEvent(e);
-    const source = dragSource;
-    dragSource = null;
-
-    const moved = dragStartPos
-        ? Math.hypot(e.clientX - dragStartPos.x, e.clientY - dragStartPos.y) > 8
-        : true;
-    dragStartPos = null;
-
-    if (moved && target && target !== source) {
-        justDragged = true;
-        tryMove(source, target);
+    // Click-click move: a legal target while a piece is selected.
+    if (selectedSquare && sq !== selectedSquare && isLegalTarget(selectedSquare, sq)) {
+        const from = selectedSquare;
         selectedSquare = null;
-        renderBoard();
-    }
-}
-
-function onClick(e) {
-    if (justDragged) { justDragged = false; return; }
-    if (!state || state.status !== 'playing') return;
-    const sq = squareFromEvent(e);
-    if (!sq) return;
-    const board = fenToBoard(state.board);
-    const turn = state.board.split(' ')[1] === 'w' ? 'white' : 'black';
-    if (turn !== myColor) return;
-
-    if (selectedSquare && selectedSquare !== sq) {
-        const piece = board[selectedSquare];
-        if (piece && piece.color === myColor) {
-            tryMove(selectedSquare, sq);
-            selectedSquare = null;
-            renderBoard();
-            return;
-        }
-    }
-    if (selectedSquare === sq) {
-        selectedSquare = null;
+        suppressPointerUp = true;
+        tryMove(from, sq);
         renderBoard();
         return;
     }
-    const piece = board[sq];
+
     if (piece && piece.color === myColor) {
+        clickWasSelected = selectedSquare === sq;
         selectedSquare = sq;
+        dragSource = sq;
+        dragStartPos = { x: e.clientX, y: e.clientY };
+        renderBoard();
+        e.preventDefault();
+    } else if (selectedSquare && sq !== selectedSquare) {
+        selectedSquare = null;
         renderBoard();
     }
+}
+
+function onPointerMove(e) {
+    if (!dragSource || !dragStartPos) return;
+    const dist = Math.hypot(e.clientX - dragStartPos.x, e.clientY - dragStartPos.y);
+    if (!dragPieceEl && dist > 8) {
+        const board = fenToBoard(state.board);
+        const piece = board[dragSource];
+        if (!piece) return;
+        dragPieceEl = document.createElement('div');
+        dragPieceEl.className = `piece ${piece.color}-${piece.type} dragging`;
+        const rect = boardEl.getBoundingClientRect();
+        const size = rect.width / 8;
+        dragPieceEl.style.width = size + 'px';
+        dragPieceEl.style.height = size + 'px';
+        boardEl.appendChild(dragPieceEl);
+    }
+    if (dragPieceEl) {
+        const rect = boardEl.getBoundingClientRect();
+        const size = rect.width / 8;
+        dragPieceEl.style.left = (e.clientX - rect.left - size / 2) + 'px';
+        dragPieceEl.style.top = (e.clientY - rect.top - size / 2) + 'px';
+    }
+}
+
+function onPointerUp(e) {
+    if (suppressPointerUp) { suppressPointerUp = false; return; }
+    if (!dragSource) return;
+    const source = dragSource;
+    dragSource = null;
+    const wasDrag = !!dragPieceEl;
+    if (dragPieceEl) { dragPieceEl.remove(); dragPieceEl = null; }
+    dragStartPos = null;
+
+    if (wasDrag) {
+        const target = squareFromEvent(e);
+        if (target && isLegalTarget(source, target)) {
+            selectedSquare = null;
+            tryMove(source, target);
+        }
+        renderBoard();
+    } else if (clickWasSelected) {
+        // Simple click on the already-selected piece: deselect.
+        selectedSquare = null;
+        renderBoard();
+    }
+    clickWasSelected = false;
 }
 
 function tryMove(from, to) {
@@ -362,7 +378,6 @@ function needsPromotion(from, to) {
 boardEl.addEventListener('pointerdown', onPointerDown);
 window.addEventListener('pointermove', onPointerMove);
 window.addEventListener('pointerup', onPointerUp);
-boardEl.addEventListener('click', onClick);
 
 resignBtn.addEventListener('click', () => socket.emit('resign', { code }));
 drawBtn.addEventListener('click', () => socket.emit('offer_draw', { code }));
@@ -377,6 +392,9 @@ socket.on('game_state', (data) => {
     state = data;
     myColor = data.my_color;
     orientation = myColor;
+    if (state.board.split(' ')[1] !== (myColor === 'white' ? 'w' : 'b')) {
+        selectedSquare = null;
+    }
     if (myColor === 'white') {
         meAvatar.textContent = '♔';
         opponentAvatar.textContent = '♚';
