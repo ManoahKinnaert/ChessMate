@@ -9,8 +9,8 @@ import qrcode
 from qrcode.image.svg import SvgImage
 from flask import Flask, Response, render_template, request, send_from_directory
 from flask_socketio import SocketIO
-from .game_manager import manager
-from .events import register_events
+from chessmate.game_manager import manager
+from chessmate.events import register_events
 
 ASSETS_DIR = os.path.join(os.path.dirname(__file__), "assets")
 
