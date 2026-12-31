@@ -5,6 +5,15 @@ from flask_socketio import emit, join_room as sio_join_room, leave_room as sio_l
 from game_manager import manager, TIME_CONTROLS
 
 
+
+def emit_state(socketio, game):
+    """Emit per-player game_state to each player in the room."""
+    for color, sid in (("white", game.white_id), ("black", game.black_id)):
+        if not sid:
+            continue
+        socketio.emit("game_state", game.public_state(sid), to=sid)
+
+
 def register_events(socketio):
     @socketio.on("create_room")
     def on_create_room(data):
@@ -45,8 +54,9 @@ def register_events(socketio):
                 game.started_at = time.time()
                 game.last_move_time = time.time()
             emit("room_joined", {"code": code, "my_color": "black"})
-            socketio.emit("room_joined", {"code": code, "my_color": "white"}, room=code)
-            socketio.emit("game_state", game.public_state(request.sid), room=code)
+            if game.white_id:
+                socketio.emit("room_joined", {"code": code, "my_color": "white"}, to=game.white_id)
+            emit_state(socketio, game)
             return
         emit("error", {"message": "Room is full"})
 
@@ -62,7 +72,7 @@ def register_events(socketio):
         if not ok:
             emit("error", {"message": message})
             return
-        socketio.emit("game_state", game.public_state(request.sid), room=code)
+        emit_state(socketio, game)
         if game.status == "finished":
             socketio.emit("game_over", {
                 "result": game.result,
@@ -79,7 +89,7 @@ def register_events(socketio):
         if not ok:
             emit("error", {"message": "Not allowed"})
             return
-        socketio.emit("game_state", game.public_state(request.sid), room=code)
+        emit_state(socketio, game)
         socketio.emit("game_over", {"result": game.result, "winner": game.winner}, room=code)
 
     @socketio.on("offer_draw")
@@ -92,7 +102,7 @@ def register_events(socketio):
         if not ok:
             emit("error", {"message": "Not allowed"})
             return
-        socketio.emit("game_state", game.public_state(request.sid), room=code)
+        emit_state(socketio, game)
 
     @socketio.on("respond_draw")
     def on_respond_draw(data):
@@ -105,7 +115,7 @@ def register_events(socketio):
         if not ok:
             emit("error", {"message": "Not allowed"})
             return
-        socketio.emit("game_state", game.public_state(request.sid), room=code)
+        emit_state(socketio, game)
         if game.status == "finished":
             socketio.emit("game_over", {"result": game.result, "winner": game.winner}, room=code)
 
@@ -129,7 +139,7 @@ def register_events(socketio):
             game.move_history = []
             game.clocks = {"white": game.tc["seconds"], "black": game.tc["seconds"]}
             game.draw_offered = None
-        socketio.emit("game_state", game.public_state(request.sid), room=code)
+        emit_state(socketio, game)
 
     @socketio.on("get_state")
     def on_get_state(data):

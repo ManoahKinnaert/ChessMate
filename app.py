@@ -47,7 +47,6 @@ def clock_tick():
                         "result": game.result,
                         "winner": game.winner,
                     }, room=game.code)
-                    socketio.emit("game_state", game.public_state(None), room=game.code)
                     break
             if game.status != "playing":
                 continue
