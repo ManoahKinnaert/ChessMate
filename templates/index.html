@@ -1,0 +1,55 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ChessMate — Multiplayer Chess</title>
+    <link rel="stylesheet" href="/static/css/style.css">
+</head>
+<body>
+    <div class="bg-orbs"></div>
+    <main class="landing">
+        <header class="hero">
+            <h1>Chess<span class="accent">Mate</span></h1>
+            <p class="tagline">Real-time multiplayer chess. No bots, no accounts — just two players and a board.</p>
+        </header>
+
+        <section class="cards">
+            <div class="card">
+                <h2>Create a room</h2>
+                <p>Pick a time control and get a code to share with your opponent.</p>
+                <label for="tc">Time control</label>
+                <select id="tc">
+                    <option value="bullet">Bullet — 1 + 0</option>
+                    <option value="blitz">Blitz — 3 + 2</option>
+                    <option value="rapid">Rapid — 10 + 5</option>
+                    <option value="classical">Classical — 15 + 10</option>
+                </select>
+                <button id="create-btn" class="btn btn-primary">Create room</button>
+                <div id="room-code-display" class="room-code-display hidden">
+                    <span class="room-code-label">Room code</span>
+                    <span id="room-code-value" class="room-code"></span>
+                    <button id="copy-btn" class="btn btn-ghost">Copy</button>
+                    <p class="room-hint">Share this code with your opponent. Waiting for them to join…</p>
+                </div>
+            </div>
+
+            <div class="card">
+                <h2>Join a room</h2>
+                <p>Enter the code you were given.</p>
+                <label for="join-code">Room code</label>
+                <input id="join-code" type="text" maxlength="6" placeholder="ABC123" autocomplete="off" spellcheck="false">
+                <button id="join-btn" class="btn btn-primary">Join room</button>
+                <p id="join-error" class="error hidden"></p>
+            </div>
+        </section>
+
+        <footer class="footer">
+            <p>Built with Flask, Flask-SocketIO and python-chess.</p>
+        </footer>
+    </main>
+
+    <script src="/socket.io/socket.io.js"></script>
+    <script src="/static/js/landing.js"></script>
+</body>
+</html>
