@@ -2,7 +2,7 @@
 import time
 from flask import request
 from flask_socketio import emit, join_room as sio_join_room, leave_room as sio_leave_room
-from game_manager import manager, TIME_CONTROLS
+from .game_manager import manager, TIME_CONTROLS
 
 
 

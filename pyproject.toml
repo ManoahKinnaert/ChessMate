@@ -1,0 +1,30 @@
+[build-system]
+requires = ["setuptools>=61"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "chessmate"
+version = "0.1.0"
+description = "Real-time multiplayer chess in the browser (Flask, Flask-SocketIO, python-chess)."
+readme = "README.md"
+requires-python = ">=3.9"
+dependencies = [
+    "Flask==3.1.3",
+    "Flask-SocketIO==5.7.3",
+    "python-chess==1.999",
+    "qrcode==8.3.1",
+]
+
+[project.scripts]
+chessmate = "chessmate.app:main"
+
+[tool.setuptools.packages.find]
+include = ["chessmate*"]
+
+[tool.setuptools.package-data]
+chessmate = [
+    "templates/*.html",
+    "static/css/*.css",
+    "static/js/*.js",
+    "assets/*.webp",
+]

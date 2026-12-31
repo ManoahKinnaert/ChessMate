@@ -1,5 +1,6 @@
 """ChessMate — multiplayer chess."""
 import io
+import os
 import socket
 import threading
 import time
@@ -8,10 +9,10 @@ import qrcode
 from qrcode.image.svg import SvgImage
 from flask import Flask, Response, render_template, request, send_from_directory
 from flask_socketio import SocketIO
-from game_manager import manager
-from events import register_events
+from .game_manager import manager
+from .events import register_events
 
-ASSETS_DIR = "assets"
+ASSETS_DIR = os.path.join(os.path.dirname(__file__), "assets")
 
 app = Flask(__name__, static_folder="static", template_folder="templates")
 app.config["SECRET_KEY"] = "chessmate-dev-secret"
@@ -108,5 +109,9 @@ tick_thread = threading.Thread(target=clock_tick, daemon=True)
 tick_thread.start()
 
 
-if __name__ == "__main__":
+def main():
     socketio.run(app, host="0.0.0.0", port=5050, debug=True, allow_unsafe_werkzeug=True)
+
+
+if __name__ == "__main__":
+    main()
