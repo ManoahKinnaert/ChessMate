@@ -48,3 +48,10 @@ To play on another device, open `http://<your-ip>:5050` on that device.
 
 - Games are held in memory and lost on restart.
 - No persistence, no accounts.
+
+## About this project
+
+The entire project — code, tests and documentation — was made using AI models
+(via Ollama and [OpenCode](https://opencode.ai)). It is an experiment: a quick
+proof-of-concept built to try out AI-assisted development end to end, not a
+production-ready chess platform. Expect rough edges.
