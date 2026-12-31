@@ -238,6 +238,10 @@ function renderClocks() {
     opponentClock.textContent = formatClock(oppClockVal);
     meClock.classList.toggle('low', meClockVal < 30);
     opponentClock.classList.toggle('low', oppClockVal < 30);
+    const turn = state.board.split(' ')[1] === 'w' ? 'white' : 'black';
+    const playing = state.status === 'playing';
+    meClock.classList.toggle('active', playing && turn === myColor);
+    opponentClock.classList.toggle('active', playing && turn !== myColor);
 }
 
 /* ---------- input: click & drag ---------- */
