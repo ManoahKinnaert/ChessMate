@@ -12,18 +12,22 @@ Real-time multiplayer chess in the browser. Built with Flask, Flask-SocketIO and
 
 ## Setup
 
+ChessMate is a standard Python package. Install it (editable, for development) with:
+
 ```bash
 python3 -m venv .venv
 source .venv/bin/activate
-pip install -r requirements.txt
+pip install -e .
 ```
 
 ## Run
 
 ```bash
 source .venv/bin/activate
-python app.py
+chessmate
 ```
+
+(equivalently: `python -m chessmate`)
 
 The app serves on `http://0.0.0.0:5050` (both local and network). Open `http://localhost:5050` in a browser.
 
@@ -37,12 +41,13 @@ To play on another device, open `http://<your-ip>:5050` on that device.
 
 ## Project layout
 
-- `app.py` — Flask entry point, clock tick background task.
-- `game_manager.py` — in-memory game store, time controls, move validation.
-- `events.py` — SocketIO event handlers.
-- `templates/` — landing and game pages.
-- `static/css/`, `static/js/` — custom UI.
-- `assets/Chess_Pieces_Sprite.webp` — chess piece spritesheet.
+- `pyproject.toml` — package metadata, dependencies, `chessmate` console script.
+- `chessmate/app.py` — Flask entry point, clock tick background task.
+- `chessmate/game_manager.py` — in-memory game store, time controls, move validation.
+- `chessmate/events.py` — SocketIO event handlers.
+- `chessmate/templates/` — landing and game pages.
+- `chessmate/static/css/`, `chessmate/static/js/` — custom UI.
+- `chessmate/assets/Chess_Pieces_Sprite.webp` — chess piece spritesheet.
 
 ## Notes
 
