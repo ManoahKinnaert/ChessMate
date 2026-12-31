@@ -23,7 +23,7 @@ pip install -e .
 Or install it straight from GitHub in any environment:
 
 ```bash
-python3 -m pip install git+https://github.com/ManoahKinnaert/ChessMate
+python3 -m pip install git+https://github.com/ManoahKinnaert/ChessMate.git
 ```
 
 ## Run
