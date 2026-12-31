@@ -69,7 +69,8 @@ function indexToSquare(file, rank) {
 
 function squareColor(sq) {
     const { file, rank } = squareToIndex(sq);
-    return (file + rank) % 2 === 0 ? 'dark' : 'light';
+    // h1 (file 7, rank 1) must be a light square ("white on right").
+    return (file + rank) % 2 === 0 ? 'light' : 'dark';
 }
 
 function displaySquares() {
