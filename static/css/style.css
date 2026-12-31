@@ -143,7 +143,7 @@ input[type="text"] { text-transform: uppercase; letter-spacing: 0.3em; font-weig
     margin: 0 auto;
     padding: 1.25rem 1.25rem 1.75rem;
     display: grid;
-    grid-template-columns: minmax(200px, 280px) auto minmax(200px, 280px);
+    grid-template-columns: minmax(200px, 260px) auto minmax(200px, 260px);
     gap: 1rem;
     min-height: 100vh;
     align-items: start;
@@ -160,8 +160,8 @@ input[type="text"] { text-transform: uppercase; letter-spacing: 0.3em; font-weig
     gap: 0.5rem;
     align-items: stretch;
     justify-self: center;
-    width: min(92vw, calc(100vh - 190px), 640px);
-    min-width: 280px;
+    width: min(640px, calc(100vh - 190px), calc(100vw - 640px));
+    min-width: min(280px, 100%);
 }
 
 .panel {
@@ -175,7 +175,7 @@ input[type="text"] { text-transform: uppercase; letter-spacing: 0.3em; font-weig
     gap: 0.75rem;
 }
 
-.panel-side, .panel-moves { width: 100%; }
+.panel-side, .panel-moves { width: 100%; min-width: 0; }
 .panel-moves { max-height: calc(100vh - 120px); overflow: hidden; }
 .panel-moves .move-list { overflow-y: auto; max-height: none; flex: 1; min-height: 0; }
 
@@ -370,7 +370,7 @@ input[type="text"] { text-transform: uppercase; letter-spacing: 0.3em; font-weig
 .move-row .mv.current { color: var(--accent); font-weight: 700; }
 .move-empty { color: var(--muted); font-size: 0.85rem; font-style: italic; padding: 0.5rem 0.4rem; }
 
-@media (max-width: 900px) {
+@media (max-width: 1080px) {
     .game-layout { grid-template-columns: 1fr; }
     .panel-side { grid-column: 1; grid-row: 3; }
     .board-wrap { grid-column: 1; grid-row: 1 / span 2; width: min(94vw, calc(100vh - 190px)); }
