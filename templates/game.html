@@ -1,0 +1,58 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ChessMate — Game {{ code }}</title>
+    <link rel="stylesheet" href="/static/css/style.css">
+</head>
+<body>
+    <div class="bg-orbs"></div>
+    <main class="game-layout">
+        <aside class="panel panel-opponent">
+            <div class="player-info">
+                <div class="player-avatar" id="opponent-avatar">♚</div>
+                <div class="player-meta">
+                    <span class="player-name" id="opponent-name">Opponent</span>
+                    <span class="player-sub" id="opponent-sub">Waiting…</span>
+                </div>
+            </div>
+            <div class="clock" id="opponent-clock">--:--</div>
+        </aside>
+
+        <section class="board-wrap">
+            <div id="board" class="board"></div>
+            <div class="status-banner" id="status-banner">Waiting for opponent…</div>
+        </section>
+
+        <aside class="panel panel-me">
+            <div class="player-info">
+                <div class="player-avatar" id="me-avatar">♔</div>
+                <div class="player-meta">
+                    <span class="player-name" id="me-name">You</span>
+                    <span class="player-sub" id="me-sub">White</span>
+                </div>
+            </div>
+            <div class="clock" id="me-clock">--:--</div>
+
+            <div class="controls">
+                <button id="resign-btn" class="btn btn-danger">Resign</button>
+                <button id="draw-btn" class="btn btn-ghost">Offer draw</button>
+            </div>
+            <div id="draw-offer-bar" class="draw-offer hidden">
+                <span>Opponent offers a draw</span>
+                <button id="accept-draw-btn" class="btn btn-primary">Accept</button>
+                <button id="decline-draw-btn" class="btn btn-ghost">Decline</button>
+            </div>
+        </aside>
+
+        <aside class="panel panel-moves">
+            <h3>Moves</h3>
+            <div id="move-list" class="move-list"></div>
+        </aside>
+    </main>
+
+    <script src="/socket.io/socket.io.js"></script>
+    <script src="/static/js/game.js"></script>
+</body>
+</html>
