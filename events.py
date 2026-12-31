@@ -30,6 +30,7 @@ def register_events(socketio):
     @socketio.on("join_room")
     def on_join_room(data):
         code = (data.get("code") or "").strip().upper()
+        color = data.get("color") if isinstance(data, dict) else None
         game = manager.get(code)
         if game is None:
             emit("error", {"message": "Room not found"})
@@ -38,7 +39,6 @@ def register_events(socketio):
             emit("error", {"message": "This room has ended"})
             return
         if game.white_id == request.sid:
-            # Already the creator.
             sio_join_room(code)
             emit("room_joined", {"code": code, "my_color": "white"})
             return
@@ -46,19 +46,34 @@ def register_events(socketio):
             sio_join_room(code)
             emit("room_joined", {"code": code, "my_color": "black"})
             return
-        if game.black_id is None:
+
+        # New sid: assign the color the client claims.
+        if color not in ("white", "black"):
+            if game.black_id is None:
+                color = "black"
+            elif game.white_id is None:
+                color = "white"
+            else:
+                emit("error", {"message": "Room is full"})
+                return
+
+        if color == "white":
+            game.white_id = request.sid
+        else:
             game.black_id = request.sid
-            sio_join_room(code)
-            if game.white_id and game.black_id:
-                game.status = "playing"
-                game.started_at = time.time()
-                game.last_move_time = time.time()
-            emit("room_joined", {"code": code, "my_color": "black"})
-            if game.white_id:
-                socketio.emit("room_joined", {"code": code, "my_color": "white"}, to=game.white_id)
-            emit_state(socketio, game)
-            return
-        emit("error", {"message": "Room is full"})
+
+        sio_join_room(code)
+
+        if game.white_id and game.black_id and game.status == "waiting":
+            game.status = "playing"
+            game.started_at = time.time()
+            game.last_move_time = time.time()
+
+        emit("room_joined", {"code": code, "my_color": color})
+        # Notify the existing white player (creator) if the new join is the black player.
+        if color == "black" and game.white_id and game.white_id != request.sid:
+            socketio.emit("room_joined", {"code": code, "my_color": "white"}, to=game.white_id)
+        emit_state(socketio, game)
 
     @socketio.on("make_move")
     def on_make_move(data):
@@ -152,6 +167,11 @@ def register_events(socketio):
 
     @socketio.on("disconnect")
     def on_disconnect():
-        # Mark a player as disconnected but keep the room alive.
-        # Simplest approach: leave the game as-is; the opponent can still see the board.
-        pass
+        # Free the seat held by this sid so the player can reclaim it
+        # after a page navigation (which creates a new sid), keeping
+        # the board and clocks intact.
+        for game in manager.games.values():
+            if game.white_id == request.sid:
+                game.white_id = None
+            if game.black_id == request.sid:
+                game.black_id = None

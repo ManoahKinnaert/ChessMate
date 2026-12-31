@@ -409,5 +409,8 @@ socket.on('error', (data) => {
 
 /* ---------- init ---------- */
 socket.on('connect', () => {
-    socket.emit('join_room', { code });
+    const color = sessionStorage.getItem('chessmate_room') === code
+        ? (sessionStorage.getItem('chessmate_color') || undefined)
+        : undefined;
+    socket.emit('join_room', { code, color });
 });

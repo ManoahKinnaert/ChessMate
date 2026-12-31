@@ -31,6 +31,8 @@ joinCode.addEventListener('keydown', (e) => {
 
 socket.on('room_created', (data) => {
     pendingCode = data.code;
+    sessionStorage.setItem('chessmate_room', data.code);
+    sessionStorage.setItem('chessmate_color', 'white');
     roomCodeValue.textContent = data.code;
     roomCodeDisplay.classList.remove('hidden');
     createBtn.disabled = true;
@@ -38,6 +40,8 @@ socket.on('room_created', (data) => {
 });
 
 socket.on('room_joined', (data) => {
+    sessionStorage.setItem('chessmate_room', data.code);
+    sessionStorage.setItem('chessmate_color', data.my_color);
     window.location.href = `/game/${data.code}`;
 });
 
