@@ -1,7 +1,9 @@
 """ChessMate — multiplayer chess."""
 import io
+import socket
 import threading
 import time
+from urllib.parse import urlparse
 import qrcode
 from qrcode.image.svg import SvgImage
 from flask import Flask, Response, render_template, request, send_from_directory
@@ -31,9 +33,40 @@ def assets(filename):
     return send_from_directory(ASSETS_DIR, filename)
 
 
+_lan_ip_cache = None
+
+
+def _lan_ip():
+    """Primary LAN IP of this machine (never localhost)."""
+    global _lan_ip_cache
+    if _lan_ip_cache:
+        return _lan_ip_cache
+    ip = None
+    try:
+        # UDP "connect" just picks the outbound route; no traffic is sent.
+        s = socket.socket(socket.AF_INET, socket.SOCK_DGRAM)
+        s.connect(("8.8.8.8", 80))
+        ip = s.getsockname()[0]
+        s.close()
+    except OSError:
+        pass
+    if not ip or ip.startswith("127."):
+        try:
+            ip = socket.gethostbyname(socket.gethostname())
+        except OSError:
+            ip = "127.0.0.1"
+    _lan_ip_cache = ip
+    return ip
+
+
 @app.route("/qr/<code>")
 def qr_code(code):
-    url = request.host_url + "game/" + code.strip().upper()
+    if urlparse(request.host_url).hostname in ("localhost", "127.0.0.1", "::1"):
+        port = urlparse(request.host_url).port or 5050
+        base = f"http://{_lan_ip()}:{port}/"
+    else:
+        base = request.host_url
+    url = base + "game/" + code.strip().upper()
     qr = qrcode.QRCode(error_correction=qrcode.constants.ERROR_CORRECT_M, border=2)
     qr.add_data(url)
     qr.make(fit=True)
