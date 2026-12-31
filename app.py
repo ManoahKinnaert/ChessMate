@@ -1,7 +1,10 @@
 """ChessMate — multiplayer chess."""
+import io
 import threading
 import time
-from flask import Flask, render_template, send_from_directory
+import qrcode
+from qrcode.image.svg import SvgImage
+from flask import Flask, Response, render_template, request, send_from_directory
 from flask_socketio import SocketIO
 from game_manager import manager
 from events import register_events
@@ -26,6 +29,18 @@ def game(code):
 @app.route("/assets/<path:filename>")
 def assets(filename):
     return send_from_directory(ASSETS_DIR, filename)
+
+
+@app.route("/qr/<code>")
+def qr_code(code):
+    url = request.host_url + "game/" + code.strip().upper()
+    qr = qrcode.QRCode(error_correction=qrcode.constants.ERROR_CORRECT_M, border=2)
+    qr.add_data(url)
+    qr.make(fit=True)
+    img = qr.make_image(image_factory=SvgImage)
+    buf = io.BytesIO()
+    img.save(buf)
+    return Response(buf.getvalue(), content_type="image/svg+xml")
 
 
 register_events(socketio)
