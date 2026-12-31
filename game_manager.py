@@ -27,6 +27,7 @@ class Game:
         self.clocks = {"white": self.tc["seconds"], "black": self.tc["seconds"]}
         self.last_move_time = None
         self.move_history = []
+        self.last_move = None
         self.draw_offered = None  # color that offered the draw
         self.started_at = None
 
@@ -87,6 +88,7 @@ class Game:
         self.start_turn(color)
         self.board.push(move)
         self.move_history.append(san)
+        self.last_move = move_uci
         self.draw_offered = None
         # Increment for the player who just moved.
         self.clocks[color] += self.tc["increment"]
@@ -160,6 +162,8 @@ class Game:
             "winner": self.winner,
             "board": self.board.fen(),
             "move_history": self.move_history,
+            "last_move": self.last_move,
+            "in_check": self.board.is_check(),
             "white_id": self.white_id,
             "black_id": self.black_id,
             "my_color": self.get_player_color(viewer_id),
