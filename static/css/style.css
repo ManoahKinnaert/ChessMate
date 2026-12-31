@@ -265,11 +265,16 @@ input[type="text"] { text-transform: uppercase; letter-spacing: 0.3em; font-weig
 }
 .square.light { background: var(--light-square); }
 .square.dark { background: var(--dark-square); }
-.square.last-move { background: #e6c47e; }
-.square.legal-dot { background: #a9bd7f; }
-.square.legal-capture { background: #cf7a52; }
-.square.in-check { background: #d9604f; }
-.square.selected { background: #f0a832; }
+.square.last-move.light { background: #eccd85; }
+.square.last-move.dark { background: #caa25e; }
+.square.legal-dot.light { background: #b3c48d; }
+.square.legal-dot.dark { background: #8a9a63; }
+.square.legal-capture.light { background: #dda07c; }
+.square.legal-capture.dark { background: #b06a48; }
+.square.in-check.light { background: #e08a7a; }
+.square.in-check.dark { background: #b44a3c; }
+.square.selected.light { background: #f7c65c; }
+.square.selected.dark { background: #dd9a2e; }
 
 .square .coord {
     position: absolute;
