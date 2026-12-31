@@ -20,6 +20,12 @@ source .venv/bin/activate
 pip install -e .
 ```
 
+Or install it straight from GitHub in any environment:
+
+```bash
+python3 -m pip install git+https://github.com/ManoahKinnaert/ChessMate
+```
+
 ## Run
 
 ```bash
