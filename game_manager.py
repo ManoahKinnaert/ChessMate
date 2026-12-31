@@ -161,6 +161,7 @@ class Game:
             "result": self.result,
             "winner": self.winner,
             "board": self.board.fen(),
+            "legal_moves": [m.uci() for m in self.board.legal_moves] if self.status == "playing" else [],
             "move_history": self.move_history,
             "last_move": self.last_move,
             "in_check": self.board.is_check(),
